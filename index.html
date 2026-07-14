@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cold Call Roulette — Cal ENGIN 170E</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..800&family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blue:      #003262;   /* Berkeley Blue */
+    --blue-deep: #001a38;
+    --blue-lite: #0a3a6b;
+    --founders:  #3B7EA1;   /* Founders Rock */
+    --gold:      #FDB515;   /* California Gold */
+    --gold-soft: #FFC85E;
+    --cream:     #FFFDF3;
+    --ink:       #10203a;
+    /* reusable gold paw print */
+    --paw: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='%23FDB515'><ellipse cx='100' cy='138' rx='52' ry='42'/><ellipse cx='42' cy='84' rx='17' ry='25'/><ellipse cx='78' cy='54' rx='16' ry='24'/><ellipse cx='122' cy='54' rx='16' ry='24'/><ellipse cx='158' cy='84' rx='17' ry='25'/></g></svg>");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    min-height: 100vh;
+    font-family: "Jost", sans-serif;
+    color: var(--cream);
+    background: radial-gradient(135% 105% at 50% -12%, var(--blue-lite) 0%, var(--blue) 45%, var(--blue-deep) 100%);
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.4rem 1.25rem 4rem;
+  }
+  /* giant faint paw watermark + grain */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: var(--paw);
+    background-repeat: no-repeat;
+    background-position: center 62%;
+    background-size: min(70vh, 620px);
+    opacity: .05;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      radial-gradient(circle at 50% 30%, transparent 55%, rgba(0,0,0,.45) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/></svg>");
+  }
+
+  /* ---- Header ---- */
+  header { text-align: center; z-index: 2; margin-bottom: 1.5rem; }
+  .brandline { display: flex; align-items: center; justify-content: center; gap: .7rem; }
+  .bear { width: 46px; height: 42px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+  .kicker {
+    font-family: "Jost", sans-serif; font-weight: 500;
+    letter-spacing: .34em; text-transform: uppercase; font-size: .66rem;
+    color: var(--gold); padding-left: .34em; opacity: .95;
+  }
+  h1 {
+    font-family: "Fraunces", serif; font-weight: 800; font-optical-sizing: auto;
+    font-size: clamp(2.3rem, 6.2vw, 4rem); line-height: .95; letter-spacing: -.01em;
+    color: var(--cream); text-shadow: 0 2px 0 rgba(0,0,0,.3); margin: .5rem 0 .12rem;
+  }
+  h1 em {
+    font-style: italic; font-weight: 600; color: transparent;
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+  }
+  .rule {
+    display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .5rem;
+    color: var(--gold); opacity: .85; font-size: .72rem; letter-spacing: .22em; text-transform: uppercase;
+  }
+  .rule span { height: 1px; width: 40px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .rule span:last-child { background: linear-gradient(90deg, var(--gold), transparent); }
+
+  /* ---- Control bar ---- */
+  .controls {
+    z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center;
+    gap: .8rem 1.2rem; margin-bottom: 1.7rem; max-width: 900px;
+    background: rgba(0,20,44,.55); border: 1px solid rgba(253,181,21,.25);
+    border-radius: 14px; padding: 1rem 1.25rem; backdrop-filter: blur(5px);
+  }
+  .field { display: flex; flex-direction: column; gap: .34rem; }
+  .field label {
+    font-family: "Jost", sans-serif; font-weight: 500; font-size: .6rem; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--gold); opacity: .9;
+  }
+  .field input, .field select {
+    background: rgba(0,0,0,.28); border: 1px solid rgba(253,181,21,.32); border-radius: 8px;
+    color: var(--cream); font-family: "Jost", sans-serif; font-size: .9rem; padding: .5rem .6rem;
+  }
+  .field input.num { width: 66px; text-align: center; }
+  .field select { min-width: 190px; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+  .field select option { background: var(--blue); color: var(--cream); }
+  .divider { width: 1px; align-self: stretch; background: rgba(253,181,21,.2); margin: 0 .1rem; }
+
+  .btn {
+    font-family: "Jost", sans-serif; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+    font-size: .74rem; cursor: pointer; border-radius: 8px; padding: .62rem 1rem;
+    border: 1px solid rgba(253,181,21,.5); background: transparent; color: var(--gold);
+    transition: background .15s, transform .12s;
+  }
+  .btn:hover { background: rgba(253,181,21,.14); }
+  .btn:active { transform: translateY(1px); }
+
+  /* ---- Room ---- */
+  .room { z-index: 2; width: min(96vw, 860px); display: flex; flex-direction: column; align-items: center; }
+  .front {
+    width: 74%; text-align: center; margin-bottom: 1.3rem;
+    font-family: "Jost", sans-serif; font-weight: 600; letter-spacing: .34em; text-transform: uppercase;
+    font-size: .64rem; color: var(--blue); padding: .5rem;
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+    border-radius: 6px; box-shadow: 0 8px 22px -8px rgba(0,0,0,.55);
+  }
+  .grid { display: grid; gap: .48rem; width: 100%; }
+
+  .seat {
+    position: relative; aspect-ratio: 1 / .82; border-radius: 9px 9px 7px 7px;
+    display: grid; place-items: center;
+    font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: clamp(.5rem, 1.5vw, .9rem);
+    color: var(--cream); user-select: none;
+    background: linear-gradient(180deg, #0a4076, #063060);
+    border: 1px solid rgba(253,181,21,.3);
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.4), 0 3px 6px rgba(0,0,0,.28);
+    transition: transform .12s ease, box-shadow .2s ease, background .2s ease, opacity .3s;
+  }
+  .seat::before { /* chair back */
+    content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+    width: 46%; height: 6px; border-radius: 4px 4px 0 0; background: rgba(253,181,21,.34);
+  }
+  .seat.called {
+    opacity: .34; color: rgba(255,253,243,.55);
+    background: linear-gradient(180deg, #06294d, #04203f);
+    border-color: rgba(253,181,21,.12);
+  }
+  .seat.called::after { /* tiny paw stamp */
+    content: ""; position: absolute; top: 3px; right: 4px; width: 10px; height: 10px;
+    background: var(--paw); background-size: contain; background-repeat: no-repeat; opacity: .55;
+  }
+  .seat.flash {
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color: var(--ink); transform: scale(1.07);
+    box-shadow: 0 0 18px rgba(253,181,21,.65), inset 0 -3px 0 rgba(0,0,0,.18); border-color: var(--cream);
+  }
+  .seat.winner {
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--ink); opacity: 1;
+    box-shadow: 0 0 0 3px var(--cream), 0 0 32px rgba(253,181,21,.85);
+    animation: pop .5s cubic-bezier(.2,.9,.3,1.4);
+  }
+  .seat.winner::before { background: var(--blue); }
+  .seat.winner::after { content: none; }
+  @keyframes pop { 0%{transform:scale(.7);} 60%{transform:scale(1.15);} 100%{transform:scale(1);} }
+
+  .status { z-index: 2; margin-top: 1.4rem; min-height: 1.2rem; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); opacity: .85; }
+  .roomname { z-index: 2; margin-top: .3rem; font-family: "Fraunces", serif; font-style: italic; font-size: .95rem; color: var(--cream); opacity: .7; }
+
+  .spin-wrap { z-index: 2; margin-top: 1.3rem; }
+  .spin-btn {
+    display: inline-flex; align-items: center; gap: .6rem;
+    font-family: "Jost", sans-serif; font-weight: 600; font-size: 1rem; letter-spacing: .22em; text-transform: uppercase;
+    padding: .9rem 2.3rem; color: var(--blue); border: none; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+    box-shadow: 0 10px 24px -6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5);
+    transition: transform .12s, filter .2s;
+  }
+  .spin-btn svg { width: 22px; height: 22px; }
+  .spin-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
+  .spin-btn:active:not(:disabled) { transform: translateY(1px); }
+  .spin-btn:disabled { filter: grayscale(.4) brightness(.85); cursor: not-allowed; }
+
+  /* ---- Modal ---- */
+  .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(0,10,26,.78); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .card {
+    position: relative; width: min(94vw, 520px); text-align: center;
+    background: linear-gradient(180deg, #0a3a6b, #012249); border-radius: 18px; padding: 2.2rem 2.1rem 1.9rem;
+    border: 1px solid rgba(253,181,21,.4); box-shadow: 0 30px 70px -15px rgba(0,0,0,.85);
+    transform: translateY(24px) scale(.96); transition: transform .4s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .overlay.open .card { transform: none; }
+  .card::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(253,181,21,.25); border-radius: 12px; pointer-events: none; }
+  .card .bear { width: 54px; height: 50px; margin-bottom: .3rem; }
+  .card .seat-tag { display: inline-block; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 1.5rem; color: var(--blue); background: linear-gradient(180deg, var(--gold-soft), var(--gold)); padding: .28rem 1rem; border-radius: 8px; letter-spacing: .05em; }
+  .card .who { margin-top: .5rem; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; font-size: .64rem; color: var(--gold); }
+  .card .session { margin: 1.3rem 0 .1rem; font-size: .66rem; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-soft); }
+  .card .question { font-family: "Fraunces", serif; font-size: clamp(1.2rem, 4vw, 1.55rem); line-height: 1.36; margin: .5rem 0 1.5rem; color: var(--cream); }
+  .card-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+  .card-actions button { font-family: "Jost", sans-serif; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: .74rem; cursor: pointer; border-radius: 999px; padding: .72rem 1.4rem; border: none; transition: transform .12s; }
+  .card-actions button:hover { transform: translateY(-2px); }
+  .btn-primary { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); color: var(--blue); }
+  .btn-ghost { background: transparent; border: 1px solid rgba(255,253,243,.35); color: var(--cream); }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brandline">
+      <!-- bear head motif -->
+      <svg class="bear" viewBox="0 0 120 112" aria-hidden="true">
+        <g fill="#FDB515">
+          <circle cx="28" cy="30" r="18"/>
+          <circle cx="92" cy="30" r="18"/>
+          <ellipse cx="60" cy="62" rx="44" ry="40"/>
+          <ellipse cx="60" cy="82" rx="21" ry="16" fill="#FFC85E"/>
+        </g>
+        <circle cx="28" cy="30" r="8" fill="#003262"/>
+        <circle cx="92" cy="30" r="8" fill="#003262"/>
+        <circle cx="44" cy="56" r="5" fill="#003262"/>
+        <circle cx="76" cy="56" r="5" fill="#003262"/>
+        <ellipse cx="60" cy="74" rx="7" ry="5" fill="#003262"/>
+      </svg>
+      <div class="kicker">UC Berkeley · College of Engineering · Go Bears</div>
+    </div>
+    <h1>Cold Call <em>Roulette</em></h1>
+    <div class="rule"><span></span>ENGIN 170E · Technology Leadership &amp; AI<span></span></div>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label for="room">Berkeley classroom</label>
+      <select id="room"></select>
+    </div>
+    <div class="field">
+      <label for="capacity">Capacity</label>
+      <input id="capacity" class="num" type="number" min="1" max="620" value="56" />
+    </div>
+    <div class="field">
+      <button class="btn" id="seatRoom">Seat the room</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label for="rows">Rows</label>
+      <input id="rows" class="num" type="number" min="1" max="26" value="7" />
+    </div>
+    <div class="field">
+      <label for="cols">Cols</label>
+      <input id="cols" class="num" type="number" min="1" max="24" value="8" />
+    </div>
+    <div class="field">
+      <button class="btn" id="rebuild">Custom grid</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label for="session">Question pool</label>
+      <select id="session"></select>
+    </div>
+    <div class="field">
+      <button class="btn" id="reset">Reset called</button>
+    </div>
+  </div>
+
+  <div class="room">
+    <div class="front">Front of room · screen</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="roomname" id="roomName"></div>
+
+  <div class="spin-wrap">
+    <button class="spin-btn" id="spinBtn">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><g fill="#003262"><ellipse cx="100" cy="138" rx="52" ry="42"/><ellipse cx="42" cy="84" rx="17" ry="25"/><ellipse cx="78" cy="54" rx="16" ry="24"/><ellipse cx="122" cy="54" rx="16" ry="24"/><ellipse cx="158" cy="84" rx="17" ry="25"/></g></svg>
+      Spin the room
+    </button>
+  </div>
+
+  <!-- Question modal -->
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <svg class="bear" viewBox="0 0 120 112" aria-hidden="true">
+        <g fill="#FDB515">
+          <circle cx="28" cy="30" r="18"/><circle cx="92" cy="30" r="18"/>
+          <ellipse cx="60" cy="62" rx="44" ry="40"/><ellipse cx="60" cy="82" rx="21" ry="16" fill="#FFC85E"/>
+        </g>
+        <circle cx="28" cy="30" r="8" fill="#003262"/><circle cx="92" cy="30" r="8" fill="#003262"/>
+        <circle cx="44" cy="56" r="5" fill="#003262"/><circle cx="76" cy="56" r="5" fill="#003262"/>
+        <ellipse cx="60" cy="74" rx="7" ry="5" fill="#003262"/>
+      </svg>
+      <div><span class="seat-tag" id="seatTag">A1</span></div>
+      <div class="who">Oski calls this seat</div>
+      <div class="session" id="sessionLabel">Session</div>
+      <div class="question" id="questionText">—</div>
+      <div class="card-actions">
+        <button class="btn-ghost" id="newQ">Another question</button>
+        <button class="btn-primary" id="spinAgain">Spin again</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---- Cold-call questions extracted from the ENGIN 170E syllabus ----------
+  const SESSIONS = [
+    { n: 1,  title: "Where We Are — AI Since ChatGPT", qs: [
+      "What was your first encounter with a generative AI tool, and how did it change what you thought was possible?",
+      "Name one moment since November 2022 that you'd point to as a turning point. Why?",
+      "The course thesis is that human-AI collaboration is a learnable skill, not a personality trait. Do you agree? What would evidence for or against look like?",
+      "If you had to ship a working product in six weeks using AI tools, what would you not know how to do?",
+    ]},
+    { n: 2,  title: "First Contact — Prompting as a Skill", qs: [
+      "Where did the LLM you used surprise you, positively or negatively, during the exercise?",
+      "What makes one prompt produce a useful output and a similar prompt produce a useless one?",
+      "When should a leader trust an AI output? When should they not?",
+      "What does the model not know about your problem that you would need to tell it?",
+    ]},
+    { n: 3,  title: "Vibe Coding 101", qs: [
+      "Describe one moment today when the AI produced something quickly that you then had to stop and fix or question. What told you something was off?",
+      "When you overrode the AI and did it your own way, what did you know that the AI didn't?",
+      "Thinking about your team's project: where would you trust vibe coding to move you fast, and where would you slow down and stay in control?",
+      "Willison separates \"vibe coding\" (accepting code you don't fully read) from \"AI-assisted programming\" (you understand everything that ships). What were you doing today, and what should you be doing for your actual project?",
+    ]},
+    { n: 4,  title: "Deploy & Define", qs: [
+      "Edmondson talks about psychological safety in teams that are mostly human. What changes when one of the \"team members\" is an LLM?",
+      "What's the difference between a team that uses AI well and a team that uses AI badly? Is it primarily a technical difference?",
+      "Whose voice gets quieter on a team when AI can do the technical work? How do you protect against that?",
+    ]},
+    { n: 5,  title: "Scoping for AI Projects", qs: [
+      "What's a feature your team is tempted to build \"because the AI makes it easy\"? Should you?",
+      "What's a KPI you could track this week that would tell you whether your project is working?",
+      "What's one feature you'd be willing to cut, and what would tell you it's time?",
+    ]},
+    { n: 6,  title: "Checkpoint 1 & User Research", qs: [
+      "What did another team's demo make you reconsider about your own project?",
+      "What's the one question you'd want to ask a user before you build any more?",
+      "PMs handing off: what's the single most important thing your successor needs to know?",
+    ]},
+    { n: 7,  title: "Designing Human-AI Interactions", qs: [
+      "In your product, what is the AI deciding without telling the user?",
+      "Which of Amershi et al.'s guidelines is your product violating most? Most aligned with?",
+      "What's a place in your product where the user would say \"I have no idea what just happened\"?",
+      "Design thinking emphasizes prototyping. What's a one-day prototype you could run this week to test a human-AI interaction pattern?",
+    ]},
+    { n: 8,  title: "Agents & Automation", qs: [
+      "What's the difference between an LLM that uses a tool and an \"agent\"?",
+      "Schluntz & Zhang argue most teams should start with workflows, not agents. Why? Does that apply to your project?",
+      "What's a place in your product where an agent might help? Would it help enough to justify the complexity?",
+      "What's the most boring possible version of your product? Is it actually worse than the agentic version?",
+    ]},
+    { n: 9,  title: "Responsible AI in Practice", qs: [
+      "What are Floridi & Cowls' five principles, and which one is your project most at risk of touching?",
+      "Whose data is your product using, and what would they think of that use?",
+      "Who could be harmed by your product if it works exactly as intended? If it fails?",
+    ]},
+    { n: 10, title: "Hard Cases & Evals", qs: [
+      "What was the root cause of the failure in the case? Was it the model, the deployment, or the leadership?",
+      "If you had been in the room before launch, what question could you have asked that might have changed the outcome?",
+      "What's a thing you would need to evaluate about your team's product that you don't yet know how to evaluate?",
+    ]},
+    { n: 11, title: "Storytelling for Demo Day", qs: [
+      "In 10 seconds, what does your product do and who is it for?",
+      "What's the one thing you want the Demo Day audience to remember?",
+      "What's the question you most fear someone will ask? What's your answer?",
+    ]},
+    { n: 12, title: "Demo Day & Course Synthesis", qs: [
+      "What did you believe about AI in Week 1 that you no longer believe?",
+      "What's a leadership move you made this term that you wouldn't have made before this course?",
+      "What's the next thing you want to build?",
+    ]},
+  ];
+
+  // ---- Real Berkeley classrooms (capacities from rtl.berkeley.edu/classroom-database) ----
+  const ROOMS = [
+    { label: "88 Dwinelle Hall — this course", cap: 56 },
+    { label: "105 Stanley Hall",               cap: 292 },
+    { label: "155 Dwinelle Hall",              cap: 481 },
+    { label: "1 Pimentel Hall",                cap: 527 },
+    { label: "Custom capacity…",               cap: null },
+  ];
+
+  // ---- Elements ------------------------------------------------------------
+  const roomSel = document.getElementById("room");
+  const capacityInput = document.getElementById("capacity");
+  const seatRoomBtn = document.getElementById("seatRoom");
+  const rowsInput = document.getElementById("rows");
+  const colsInput = document.getElementById("cols");
+  const rebuildBtn = document.getElementById("rebuild");
+  const resetBtn = document.getElementById("reset");
+  const sessionSel = document.getElementById("session");
+  const grid = document.getElementById("grid");
+  const status = document.getElementById("status");
+  const roomName = document.getElementById("roomName");
+  const spinBtn = document.getElementById("spinBtn");
+  const overlay = document.getElementById("overlay");
+  const seatTag = document.getElementById("seatTag");
+  const sessionLabel = document.getElementById("sessionLabel");
+  const questionText = document.getElementById("questionText");
+  const newQ = document.getElementById("newQ");
+  const spinAgain = document.getElementById("spinAgain");
+
+  const called = new Set();
+  let spinning = false;
+  let currentCols = 8;
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const rowLetter = i => {
+    // A..Z then AA, AB… (only needed for very tall rooms)
+    let s = "";
+    do { s = String.fromCharCode(65 + (i % 26)) + s; i = Math.floor(i / 26) - 1; } while (i >= 0);
+    return s;
+  };
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  // ---- Populate dropdowns --------------------------------------------------
+  function buildRoomOptions() {
+    roomSel.innerHTML = ROOMS.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
+  }
+  function buildSessionOptions() {
+    const opts = ['<option value="all">All sessions (1–12)</option>'];
+    SESSIONS.forEach(s => opts.push(`<option value="${s.n}">Session ${s.n} · ${s.title}</option>`));
+    sessionSel.innerHTML = opts.join("");
+  }
+
+  // ---- Derive a classroom-shaped grid from a capacity ----------------------
+  function gridForCapacity(cap) {
+    cap = clamp(cap, 1, 620);
+    let cols = clamp(Math.round(Math.sqrt(cap * 1.7)), 1, 24); // wider than deep, like a lecture hall
+    let rows = Math.ceil(cap / cols);
+    return { cols, rows, count: cap };
+  }
+
+  // ---- Build the room ------------------------------------------------------
+  function buildRoom(cols, count) {
+    currentCols = cols;
+    called.clear();
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    grid.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const id = rowLetter(Math.floor(i / cols)) + ((i % cols) + 1);
+      const seat = document.createElement("div");
+      seat.className = "seat";
+      seat.dataset.id = id;
+      seat.textContent = id;
+      grid.appendChild(seat);
+    }
+    updateStatus();
+  }
+
+  function seatSelectedRoom() {
+    const room = ROOMS[parseInt(roomSel.value, 10)];
+    let cap;
+    if (room.cap === null) {
+      cap = clamp(parseInt(capacityInput.value, 10) || 30, 1, 620);
+      roomName.textContent = `Custom room · ${cap} seats`;
+    } else {
+      cap = room.cap;
+      roomName.textContent = `${room.label} · ${cap} seats`;
+    }
+    capacityInput.value = cap;
+    const g = gridForCapacity(cap);
+    rowsInput.value = g.rows;
+    colsInput.value = g.cols;
+    buildRoom(g.cols, g.count);
+  }
+
+  function buildCustomGrid() {
+    const rows = clamp(parseInt(rowsInput.value, 10) || 5, 1, 26);
+    const cols = clamp(parseInt(colsInput.value, 10) || 7, 1, 24);
+    rowsInput.value = rows; colsInput.value = cols;
+    capacityInput.value = rows * cols;
+    roomName.textContent = `Custom grid · ${rows} × ${cols} = ${rows * cols} seats`;
+    // reflect "Custom" in the room dropdown
+    roomSel.value = String(ROOMS.length - 1);
+    buildRoom(cols, rows * cols);
+  }
+
+  function availableSeats() {
+    return [...grid.querySelectorAll(".seat")].filter(s => !called.has(s.dataset.id));
+  }
+  function updateStatus() {
+    const total = grid.querySelectorAll(".seat").length;
+    const remaining = total - called.size;
+    status.textContent = remaining > 0
+      ? `${remaining} of ${total} seats still in play`
+      : `All ${total} seats have been called — reset to go again`;
+  }
+
+  // ---- Questions -----------------------------------------------------------
+  function pool() {
+    const val = sessionSel.value;
+    if (val === "all") return SESSIONS.flatMap(s => s.qs.map(q => ({ q, s })));
+    const s = SESSIONS.find(x => x.n === parseInt(val, 10));
+    return s.qs.map(q => ({ q, s }));
+  }
+  function fillQuestion() {
+    const item = pick(pool());
+    sessionLabel.textContent = `Session ${item.s.n} · ${item.s.title}`;
+    questionText.textContent = item.q;
+  }
+
+  // ---- The roulette spin ---------------------------------------------------
+  const clearFlash = () => grid.querySelectorAll(".seat.flash").forEach(s => s.classList.remove("flash"));
+
+  function spin() {
+    if (spinning) return;
+    const avail = availableSeats();
+    if (avail.length === 0) { updateStatus(); return; }
+
+    spinning = true; spinBtn.disabled = true; clearFlash();
+    const winner = pick(avail);
+    const steps = 26 + Math.floor(Math.random() * 12);
+    let i = 0;
+
+    (function tick() {
+      clearFlash();
+      const target = (i === steps - 1) ? winner : pick(avail);
+      target.classList.add("flash");
+      target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      i++;
+      if (i >= steps) { setTimeout(() => land(winner), 260); return; }
+      const t = i / steps;
+      setTimeout(tick, 45 + Math.pow(t, 3) * 340); // ease-out
+    })();
+  }
+
+  function land(seat) {
+    clearFlash();
+    seat.classList.add("winner");
+    called.add(seat.dataset.id);
+    spinning = false; spinBtn.disabled = false;
+    updateStatus();
+    seatTag.textContent = seat.dataset.id;
+    fillQuestion();
+    overlay.classList.add("open");
+  }
+
+  const demoteWinners = () =>
+    grid.querySelectorAll(".seat.winner").forEach(s => { s.classList.remove("winner"); s.classList.add("called"); });
+
+  // ---- Events --------------------------------------------------------------
+  spinBtn.addEventListener("click", spin);
+  seatRoomBtn.addEventListener("click", seatSelectedRoom);
+  roomSel.addEventListener("change", seatSelectedRoom);
+  rebuildBtn.addEventListener("click", buildCustomGrid);
+  resetBtn.addEventListener("click", () => {
+    called.clear();
+    grid.querySelectorAll(".seat").forEach(s => s.classList.remove("called", "winner", "flash"));
+    updateStatus();
+  });
+  newQ.addEventListener("click", fillQuestion);
+  spinAgain.addEventListener("click", () => { overlay.classList.remove("open"); demoteWinners(); setTimeout(spin, 380); });
+  overlay.addEventListener("click", e => { if (e.target === overlay) { overlay.classList.remove("open"); demoteWinners(); } });
+
+  // ---- Init ----------------------------------------------------------------
+  buildRoomOptions();
+  buildSessionOptions();
+  seatSelectedRoom();  // default: 88 Dwinelle Hall (56 seats)
+</script>
+</body>
+</html>
